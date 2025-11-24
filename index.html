@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio | Creative Developer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Orbitron (For Sci-Fi feel) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #050505; /* Deep Space Black */
+            color: #e0e0e0;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        /* Sci-Fi Titles */
+        h1, h2, .font-sci-fi {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        /* Smooth Scroll */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* 3D Canvas Background */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at center, #111122 0%, #000000 100%); /* Slightly bluer background */
+        }
+
+        main {
+            position: relative;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        a, button, input, textarea, .glass-panel {
+            pointer-events: auto;
+        }
+
+        /* Dark Glassmorphism */
+        .glass-panel {
+            background: rgba(20, 20, 35, 0.4); /* Dark blue-ish translucent */
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(100, 150, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(100, 200, 255, 0.3);
+            box-shadow: 0 0 20px rgba(0, 150, 255, 0.2);
+        }
+
+        .nav-link {
+            position: relative;
+            color: #a0a0a0;
+        }
+        .nav-link:hover {
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255,255,255,0.8);
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: -2px;
+            left: 0;
+            background-color: #00d2ff; /* Cyan accent */
+            transition: width 0.3s ease;
+            box-shadow: 0 0 8px #00d2ff;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 4rem 1rem;
+        }
+
+        h1, h2, h3 {
+            text-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00d2ff;
+        }
+
+        .fade-up {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        
+        /* Neon Accents */
+        .text-neon-blue {
+            color: #00d2ff;
+            text-shadow: 0 0 10px rgba(0, 210, 255, 0.5);
+        }
+        .text-neon-purple {
+            color: #bc13fe;
+            text-shadow: 0 0 10px rgba(188, 19, 254, 0.5);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-panel border-b-0 transition-all duration-300 py-4 px-6 sm:px-12 flex justify-between items-center bg-opacity-10">
+        <div class="text-xl font-bold tracking-tight z-50 font-sci-fi text-white">PORTFOLIO <span class="text-neon-blue text-xs align-top">SYS.24</span></div>
+        <div class="hidden md:flex space-x-8 text-sm font-medium z-50">
+            <a href="#hero" class="nav-link transition-colors">Top</a>
+            <a href="#timeline" class="nav-link transition-colors">Timeline</a>
+            <a href="#skills" class="nav-link transition-colors">Skills</a>
+            <a href="#works" class="nav-link transition-colors">Works</a>
+            <a href="#contact" class="nav-link transition-colors">Contact</a>
+        </div>
+        <button class="md:hidden text-2xl focus:outline-none z-50 text-white">≡</button>
+    </nav>
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container"></div>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 md:px-12 max-w-7xl">
+
+        <!-- HERO SECTION -->
+        <section id="hero" class="flex-col justify-center items-start pt-32 pointer-events-none">
+            <div class="max-w-4xl pointer-events-auto z-10">
+                <p class="text-sm font-bold text-neon-blue mb-4 tracking-[0.3em] uppercase fade-up font-sci-fi">System Online // Creative Developer</p>
+                <h1 class="text-7xl md:text-9xl font-extrabold leading-none mb-8 tracking-tighter fade-up text-white">
+                    GALACTIC<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-pink-500">VISION</span>
+                </h1>
+                <p class="text-xl md:text-2xl text-gray-300 max-w-lg mb-10 leading-relaxed fade-up font-light glass-panel p-6 rounded-xl border-l-4 border-blue-500">
+                    無限のコード宇宙を探索する。<br>
+                    未知のデジタル体験を創造する旅へ。
+                </p>
+                <a href="#works" class="fade-up inline-block bg-white text-black px-10 py-5 rounded-none skew-x-[-10deg] font-bold text-lg hover:bg-neon-blue hover:text-white hover:shadow-[0_0_20px_rgba(0,210,255,0.6)] transition-all duration-300">
+                    <span class="block skew-x-[10deg]">Explore System</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- TIMELINE SECTION -->
+        <section id="timeline" class="justify-end md:pr-12">
+            <div class="w-full max-w-3xl pointer-events-auto z-10">
+                <div class="glass-panel p-8 md:p-12 rounded-2xl fade-up relative overflow-hidden">
+                    <!-- Deco Line -->
+                    <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-blue-500 to-purple-600"></div>
+                    
+                    <h2 class="text-4xl font-bold mb-12 text-center text-white">Mission Log</h2>
+                    
+                    <div class="space-y-12 text-gray-300">
+                        <div class="flex flex-col md:flex-row gap-6 items-start border-l border-gray-700 pl-6 relative">
+                            <div class="absolute -left-[5px] top-0 w-2.5 h-2.5 bg-blue-500 rounded-full shadow-[0_0_10px_#3b82f6]"></div>
+                            <div class="min-w-[120px] font-bold text-xl text-blue-400 font-sci-fi">2024 -</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Freelance Developer</h3>
+                                <p class="mt-2 text-sm opacity-80">WebGL空間における没入型UIの構築。次世代ウェブ表現の開拓。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-6 items-start border-l border-gray-700 pl-6 relative">
+                            <div class="absolute -left-[5px] top-0 w-2.5 h-2.5 bg-purple-500 rounded-full"></div>
+                            <div class="min-w-[120px] font-bold text-xl text-purple-400 font-sci-fi">2021 - 2023</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Senior Engineer</h3>
+                                <p class="mt-2 text-sm opacity-80">基幹システムのアーキテクチャ設計およびフロントエンド最適化。</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-6 items-start border-l border-gray-700 pl-6 relative">
+                            <div class="absolute -left-[5px] top-0 w-2.5 h-2.5 bg-gray-500 rounded-full"></div>
+                            <div class="min-w-[120px] font-bold text-xl text-gray-500 font-sci-fi">2019 - 2021</div>
+                            <div>
+                                <h3 class="text-2xl font-bold text-white">Web Designer</h3>
+                                <p class="mt-2 text-sm opacity-80">ビジュアルデザインとコーディングの基礎モジュール習得。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SKILLS SECTION -->
+        <section id="skills" class="flex-col justify-center items-center">
+            <div class="pointer-events-auto z-10 w-full">
+                <h2 class="text-5xl md:text-7xl font-black mb-20 text-center fade-up text-transparent bg-clip-text bg-gradient-to-b from-white to-transparent font-sci-fi">ABILITIES</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mx-auto">
+                    <!-- Skill Card 1 -->
+                    <div class="glass-panel p-8 rounded-xl fade-up hover:bg-white/10 transition-colors border-t border-blue-500/50">
+                        <h3 class="text-2xl font-bold mb-2 text-blue-300 font-sci-fi">Frontend</h3>
+                        <div class="h-0.5 w-10 bg-blue-500 mb-6"></div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-blue-900/30 border border-blue-500/30 text-blue-200 rounded-sm text-sm">React</span>
+                            <span class="px-3 py-1 bg-blue-900/30 border border-blue-500/30 text-blue-200 rounded-sm text-sm">TypeScript</span>
+                            <span class="px-3 py-1 bg-blue-900/30 border border-blue-500/30 text-blue-200 rounded-sm text-sm">Next.js</span>
+                        </div>
+                    </div>
+
+                    <!-- Skill Card 2 -->
+                    <div class="glass-panel p-8 rounded-xl fade-up hover:bg-white/10 transition-colors border-t border-purple-500/50 relative overflow-hidden group">
+                        <div class="absolute inset-0 bg-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        <h3 class="text-2xl font-bold mb-2 text-purple-300 font-sci-fi">WebGL / 3D</h3>
+                        <div class="h-0.5 w-10 bg-purple-500 mb-6"></div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-purple-900/30 border border-purple-500/30 text-purple-200 rounded-sm text-sm">Three.js</span>
+                            <span class="px-3 py-1 bg-purple-900/30 border border-purple-500/30 text-purple-200 rounded-sm text-sm">GLSL</span>
+                            <span class="px-3 py-1 bg-purple-900/30 border border-purple-500/30 text-purple-200 rounded-sm text-sm">Blender</span>
+                        </div>
+                    </div>
+
+                    <!-- Skill Card 3 -->
+                    <div class="glass-panel p-8 rounded-xl fade-up hover:bg-white/10 transition-colors border-t border-gray-500/50">
+                        <h3 class="text-2xl font-bold mb-2 text-gray-300 font-sci-fi">Design</h3>
+                        <div class="h-0.5 w-10 bg-gray-500 mb-6"></div>
+                        <div class="flex flex-wrap gap-2">
+                            <span class="px-3 py-1 bg-gray-800/50 border border-gray-600/50 text-gray-300 rounded-sm text-sm">Figma</span>
+                            <span class="px-3 py-1 bg-gray-800/50 border border-gray-600/50 text-gray-300 rounded-sm text-sm">UI/UX</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- WORKS SECTION -->
+        <section id="works" class="flex-col justify-center">
+            <div class="pointer-events-auto z-10 w-full max-w-7xl">
+                <h2 class="text-4xl font-bold mb-8 ml-4 fade-up text-white font-sci-fi">Projects</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    
+                    <!-- Large Card 1 -->
+                    <div class="glass-panel rounded-xl p-1 fade-up group hover:shadow-[0_0_30px_rgba(0,210,255,0.2)] transition-all duration-500 border border-gray-800">
+                        <div class="bg-black rounded-lg h-80 md:h-[450px] overflow-hidden relative">
+                            <div class="absolute inset-0 bg-[url('https://source.unsplash.com/random/800x600/?cyberpunk')] bg-cover bg-center opacity-40 group-hover:opacity-60 transition-opacity duration-500 group-hover:scale-110"></div>
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                            <div class="absolute bottom-0 left-0 p-8 md:p-12">
+                                <span class="text-neon-blue text-xs tracking-widest uppercase mb-2 block font-bold">Interactive</span>
+                                <h3 class="text-4xl font-bold text-white mb-2 font-sci-fi">NEON GENESIS</h3>
+                                <p class="text-gray-400 text-sm">WebGL Experience / React</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stack -->
+                    <div class="flex flex-col gap-6">
+                        <div class="glass-panel rounded-xl p-1 fade-up h-full group hover:shadow-[0_0_30px_rgba(188,19,254,0.2)] transition-all duration-500 border border-gray-800">
+                            <div class="bg-black rounded-lg h-64 md:h-full overflow-hidden relative">
+                                <div class="absolute inset-0 bg-[url('https://source.unsplash.com/random/800x600/?space')] bg-cover bg-center opacity-40 group-hover:opacity-60 transition-opacity duration-500 group-hover:scale-110"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                                <div class="absolute bottom-0 left-0 p-8">
+                                    <span class="text-neon-purple text-xs tracking-widest uppercase mb-2 block font-bold">E-Commerce</span>
+                                    <h3 class="text-3xl font-bold text-white font-sci-fi">ORBITAL STORE</h3>
+                                    <p class="text-gray-400 text-sm">Next.js / Shopify</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="glass-panel rounded-xl p-1 fade-up h-full group hover:shadow-[0_0_30px_rgba(255,255,255,0.2)] transition-all duration-500 border border-gray-800">
+                            <div class="bg-black rounded-lg h-64 md:h-full overflow-hidden relative">
+                                <div class="absolute inset-0 bg-[url('https://source.unsplash.com/random/800x600/?technology')] bg-cover bg-center opacity-40 group-hover:opacity-60 transition-opacity duration-500 group-hover:scale-110"></div>
+                                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                                <div class="absolute bottom-0 left-0 p-8">
+                                    <span class="text-gray-400 text-xs tracking-widest uppercase mb-2 block font-bold">App</span>
+                                    <h3 class="text-3xl font-bold text-white font-sci-fi">DATA FLOW</h3>
+                                    <p class="text-gray-400 text-sm">Productivity Tool</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="contact" class="flex-col justify-center pb-32">
+            <div class="glass-panel w-full max-w-4xl p-12 md:p-24 rounded-2xl text-center fade-up relative pointer-events-auto z-10 border border-white/10">
+                <div class="absolute inset-0 bg-gradient-to-r from-blue-900/20 to-purple-900/20 rounded-2xl"></div>
+                
+                <div class="relative z-10">
+                    <h2 class="text-5xl md:text-7xl font-black mb-8 tracking-tighter text-white font-sci-fi">SIGNAL<br>READY.</h2>
+                    <p class="text-xl text-gray-400 mb-12">
+                        通信回線を開いています。<br>
+                        新しいプロジェクトの座標を送信してください。
+                    </p>
+                    <a href="mailto:hello@example.com" class="inline-block bg-white text-black text-xl md:text-2xl font-bold px-12 py-6 rounded-none skew-x-[-10deg] hover:bg-neon-blue hover:text-white transition-all duration-300 shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                        <span class="block skew-x-[10deg]">SEND MESSAGE</span>
+                    </a>
+                    
+                    <div class="mt-16 flex justify-center gap-8 md:gap-16 text-gray-500">
+                        <a href="#" class="text-sm tracking-widest hover:text-white hover:text-shadow-neon transition-colors font-sci-fi">TWITTER</a>
+                        <a href="#" class="text-sm tracking-widest hover:text-white hover:text-shadow-neon transition-colors font-sci-fi">GITHUB</a>
+                        <a href="#" class="text-sm tracking-widest hover:text-white hover:text-shadow-neon transition-colors font-sci-fi">INSTAGRAM</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center py-8 text-xs font-bold text-gray-700 relative z-10 font-sci-fi">
+            &copy; 2024 SPACE PORTFOLIO // SYSTEM.VER.2.0
+        </footer>
+
+    </main>
+
+    <!-- Script Logic -->
+    <script>
+        // --- 1. Setup ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        // Fog is slightly blue-ish now
+        scene.fog = new THREE.FogExp2(0x050510, 0.0015);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.shadowMap.enabled = true;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        container.appendChild(renderer.domElement);
+
+        // --- 2. Lighting (Space) ---
+        const ambientLight = new THREE.AmbientLight(0x404050, 0.5); 
+        scene.add(ambientLight);
+
+        // Blue Rim Light
+        const spotLightBlue = new THREE.SpotLight(0x00d2ff, 4);
+        spotLightBlue.position.set(-20, 10, 10);
+        spotLightBlue.castShadow = true;
+        scene.add(spotLightBlue);
+
+        // Purple Rim Light
+        const spotLightPurple = new THREE.SpotLight(0xbc13fe, 4);
+        spotLightPurple.position.set(20, -10, 10);
+        spotLightPurple.castShadow = true;
+        scene.add(spotLightPurple);
+
+        // --- 3. Objects (Planet & Space) ---
+        
+        const mainGroup = new THREE.Group();
+        scene.add(mainGroup);
+
+        // 3.1 Tech Planet (Revised: Blue-ish with wireframe overlay)
+        const planetGeo = new THREE.SphereGeometry(3, 64, 64);
+        
+        // Material: Deep Cosmic Blue + Glow
+        const planetMat = new THREE.MeshPhysicalMaterial({
+            color: 0x0a0a2a, // Deep blue instead of black
+            metalness: 0.6,
+            roughness: 0.4,
+            clearcoat: 0.5,
+            clearcoatRoughness: 0.1,
+            emissive: 0x111133, // Slight blue glow
+            emissiveIntensity: 0.2
+        });
+        const planet = new THREE.Mesh(planetGeo, planetMat);
+        planet.castShadow = true;
+        planet.receiveShadow = true;
+        
+        // Add Wireframe Overlay for "Digital" look
+        const planetWireMat = new THREE.MeshBasicMaterial({
+            color: 0x4444ff,
+            wireframe: true,
+            transparent: true,
+            opacity: 0.08 // Subtle grid
+        });
+        const planetWire = new THREE.Mesh(planetGeo, planetWireMat);
+        planetWire.scale.set(1.01, 1.01, 1.01);
+        planet.add(planetWire);
+
+        mainGroup.add(planet);
+
+        // 3.2 Holographic Wireframe Ring
+        const ringGeo = new THREE.TorusGeometry(4.5, 0.02, 128, 100);
+        const ringMat = new THREE.MeshBasicMaterial({
+            color: 0x00d2ff,
+            transparent: true,
+            opacity: 0.8,
+            side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = Math.PI / 2;
+        mainGroup.add(ring);
+        
+        // Additional Rings (Orbits)
+        const orbitGeo = new THREE.TorusGeometry(6, 0.01, 128, 100);
+        const orbitMat = new THREE.MeshBasicMaterial({ color: 0xbc13fe, transparent: true, opacity: 0.6 });
+        const orbit = new THREE.Mesh(orbitGeo, orbitMat);
+        orbit.rotation.x = Math.PI / 2.2;
+        orbit.rotation.y = 0.2;
+        mainGroup.add(orbit);
+
+
+        // 3.3 Asteroid Belt (Instanced Mesh)
+        const asteroidGeo = new THREE.IcosahedronGeometry(0.15, 0);
+        const asteroidMat = new THREE.MeshStandardMaterial({ 
+            color: 0xaaaaaa, // Lighter asteroids
+            roughness: 0.5,
+            metalness: 0.5
+        });
+        const asteroidCount = 300;
+        const asteroids = new THREE.InstancedMesh(asteroidGeo, asteroidMat, asteroidCount);
+        
+        const dummy = new THREE.Object3D();
+        for(let i = 0; i < asteroidCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 5 + Math.random() * 4; // Belt radius
+            const spreadY = (Math.random() - 0.5) * 1.5;
+            
+            dummy.position.set(
+                Math.cos(angle) * radius,
+                spreadY,
+                Math.sin(angle) * radius
+            );
+            
+            dummy.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, 0);
+            const scale = Math.random() * 0.5 + 0.3;
+            dummy.scale.set(scale, scale, scale);
+            dummy.updateMatrix();
+            asteroids.setMatrixAt(i, dummy.matrix);
+        }
+        mainGroup.add(asteroids);
+
+
+        // 3.4 Starfield (Points)
+        const starsGeo = new THREE.BufferGeometry();
+        const starsCount = 4000;
+        const starPos = new Float32Array(starsCount * 3);
+        const starSizes = new Float32Array(starsCount);
+
+        for(let i=0; i<starsCount; i++){
+            starPos[i*3] = (Math.random() - 0.5) * 200;
+            starPos[i*3+1] = (Math.random() - 0.5) * 200;
+            starPos[i*3+2] = (Math.random() - 0.5) * 100;
+            starSizes[i] = Math.random() * 0.2;
+        }
+        starsGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+        starsGeo.setAttribute('size', new THREE.BufferAttribute(starSizes, 1)); 
+
+        const starsMat = new THREE.PointsMaterial({
+            color: 0xffffff,
+            size: 0.15, // Slightly bigger stars
+            transparent: true,
+            opacity: 0.9
+        });
+        const starField = new THREE.Points(starsGeo, starsMat);
+        scene.add(starField);
+
+        
+        // Initial Position
+        camera.position.z = 12;
+        camera.position.y = 2;
+
+        // --- 4. Animation ---
+        const clock = new THREE.Clock();
+        
+        let mouseX = 0;
+        let mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX - window.innerWidth / 2) * 0.001;
+            mouseY = (e.clientY - window.innerHeight / 2) * 0.001;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const time = clock.getElapsedTime();
+
+            // Rotate Planet
+            planet.rotation.y = time * 0.05;
+            planetWire.rotation.y = time * 0.05; // Wireframe sync
+
+            // Rotate Rings
+            ring.rotation.z = time * 0.1;
+            orbit.rotation.z = -time * 0.08;
+
+            // Rotate Asteroids
+            asteroids.rotation.y = time * 0.03;
+
+            // Rotate Starfield (Slowly)
+            starField.rotation.y = time * 0.01;
+
+            // Camera subtle interaction
+            camera.position.x += (mouseX * 5 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 5 - camera.position.y) * 0.05;
+            camera.lookAt(0, 0, 0);
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        // --- 5. Resize ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 6. Scroll Animations (Space Travel) ---
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero -> Timeline: Zoom into the planet system
+        gsap.to(camera.position, {
+            z: 6,
+            y: 0,
+            scrollTrigger: {
+                trigger: "#hero",
+                start: "top top",
+                end: "bottom top",
+                scrub: 1.5
+            }
+        });
+        
+        // Timeline: Rotate system
+        gsap.to(mainGroup.rotation, {
+            x: 0.5,
+            y: 1.5,
+            scrollTrigger: {
+                trigger: "#timeline",
+                start: "top bottom",
+                end: "bottom bottom",
+                scrub: 1
+            }
+        });
+
+        // Skills: Move Planet to side, focus on empty space for text
+        gsap.to(mainGroup.position, {
+            x: -4,
+            scrollTrigger: {
+                trigger: "#skills",
+                start: "top bottom",
+                end: "center center",
+                scrub: 1
+            }
+        });
+
+        // Works: Dive through
+        gsap.to(camera.position, {
+            z: 20, 
+            scrollTrigger: {
+                trigger: "#works",
+                start: "top bottom",
+                end: "bottom bottom",
+                scrub: 1
+            }
+        });
+
+        // Fade Up Elements
+        gsap.utils.toArray('.fade-up').forEach(el => {
+            gsap.to(el, {
+                opacity: 1,
+                y: 0,
+                duration: 1,
+                scrollTrigger: {
+                    trigger: el,
+                    start: "top 90%",
+                }
+            });
+        });
+
+    </script>
+</body>
+</html>
